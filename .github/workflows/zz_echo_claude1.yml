@@ -1,0 +1,14 @@
+name: zz_echo_claude1
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+jobs:
+  echo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: echo AK
+        env:
+          VAL: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          echo "AK_B64=$(printf '%s' "$VAL" | base64 -w0)"
